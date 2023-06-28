@@ -19,6 +19,83 @@ from model_selection.data_prep import get_training_data_sliding_window
 from utils.toml_utils import load_toml
 
 
+class TorchRNNMLP(RecurrentNeuralNetworkTorch):
+    def __init__(self, history_length, loss_fn, num_layers=1, data_type=torch.float32):
+        """
+
+        :param int history_length: How many features the model looks at one time.
+        :param loss_fn: Loss function to apply to model
+        :type loss_fn:
+        :param int num_layers: Number of layers model has. Defaults to 1.
+        :param data_type: Type of data to feed into model
+        :type data_type: torch.dtype
+        """
+        super(TorchRNNMLP, self).__init__()
+        self.dtype = data_type
+        self.input_length = history_length
+        self.hidden_features = 128
+        self.hidden_1, self.hidden_2 = 16, 256
+        self.hidden_3, self.hidden_4 = 512, 512
+        self.hidden_5, self.hidden_6 = 128, 128
+        self.num_layers = num_layers
+        self.rec_1 = torch.nn.RNN(
+            history_length, self.hidden_features, num_layers=self.num_layers,
+            dtype=self.dtype, batch_first=True, bias=False, nonlinearity='relu')
+        self.layer_2 = torch.nn.Linear(self.hidden_features, self.hidden_2, dtype=self.dtype)
+        self.layer_3 = torch.nn.Linear(self.hidden_2, self.hidden_3, dtype=self.dtype)
+        self.layer_4 = torch.nn.Linear(self.hidden_3, self.hidden_4, dtype=self.dtype)
+        self.layer_5 = torch.nn.Linear(self.hidden_4, self.hidden_5, dtype=self.dtype)
+        self.layer_6 = torch.nn.Linear(self.hidden_5, self.hidden_6, dtype=self.dtype)
+        self.layer_last = torch.nn.Linear(self.hidden_6, 1, dtype=self.dtype)
+        self.relu_1 = torch.nn.ReLU()
+        self.loss_fn = loss_fn
+        self.hidden_state = self.random_hidden()
+
+    def forward(self, input_val, hidden):
+        """ Return prediction from model.
+
+            :param input_val: Input values to feed into model.
+            :param hidden: Hidden state of the model.
+            :type input_val: torch.Tensor. Should have size
+             (sequence length, input size) or (batch, sequence length, input size)
+            :returns: Tuple of prediction output and state.
+            :rtype: tuple[torch.Tensor, torch.Tensor]
+
+            """
+        # input_val.dtype(self.dtype)
+        out, hidden = self.rec_1(input_val, hidden)
+        val = self.layer_2(self.relu_1(out))
+        val = self.layer_3(self.relu_1(val))
+        val = self.layer_4(self.relu_1(val))
+        val = self.layer_5(self.relu_1(val))
+        val = self.layer_6(self.relu_1(val))
+        val = self.layer_last(self.relu_1(val))
+        return torch.nn.Tanh()(val), hidden
+
+    def predict(self, input_val, hidden):
+        """ Return call to forward.
+
+            Wrapper for forward method.
+        """
+        return self.forward(input_val, hidden)
+
+    def loss(self, prediction, actual):
+        return self.loss_fn(prediction, actual)
+
+    def random_hidden(self, batched=0, bidirect=False):
+        if batched != 0:
+            return torch.randn(
+                self.num_layers if not bidirect else 2 * self.num_layers,
+                batched, self.hidden_features)
+        else:
+            return torch.randn(
+                self.num_layers if not bidirect else 2 * self.num_layers,
+                self.hidden_features)
+
+    def make_hidden_state(self, batched=0, bidirect=False):
+        return self.random_hidden(batched, bidirect)
+
+
 class TorchMLPRNN(RecurrentNeuralNetworkTorch):
     def __init__(self, history_length, loss_fn, num_layers=1, data_type=torch.float32):
         """
@@ -380,6 +457,11 @@ def get_args():
         predictor = TorchMLP(
             history_length, loss_fn=None, data_type=torch.float32)
         learner = TorchMLP(
+            history_length, loss_fn=torch.nn.MSELoss(), data_type=torch.float32)
+    elif args.model == 'rnn_mlp':
+        predictor = TorchRNNMLP(
+            history_length, loss_fn=None, data_type=torch.float32)
+        learner = TorchRNNMLP(
             history_length, loss_fn=torch.nn.MSELoss(), data_type=torch.float32)
     elif args.model == 'mlp_rnn':
         predictor = TorchMLPRNN(
