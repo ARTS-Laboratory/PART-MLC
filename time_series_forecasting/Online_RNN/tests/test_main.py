@@ -3,7 +3,7 @@ from unittest import TestCase
 import numpy as np
 import torch
 
-from main import TorchRNN, copy_weights
+from online_rnn.main import TorchRNN, copy_weights
 
 
 class Test(TestCase):

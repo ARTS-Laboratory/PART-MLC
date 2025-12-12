@@ -1,23 +1,23 @@
 import unittest
-from unittest.mock import mock_open, patch, Mock, MagicMock
+from unittest.mock import patch, MagicMock
 from unittest import TestCase
-from multiprocessing import Lock, Queue, Pipe, Process
+from multiprocessing import Lock, Queue, Pipe
 
 import torch
 import time
 
 # todo test this import in rest of code
 try:
-    from main import TorchRNN
-    from custom_models.forecaster_model import Forecaster, make_predictions, make_improvements_torch_pipe, \
-        make_predictions_torch_pipe, run_forecaster
-    from custom_models.recurrent_nn_pytorch import RecurrentNeuralNetworkTorch
+    from online_rnn.main import TorchRNN
+    from online_rnn.custom_models import Forecaster, make_predictions, make_improvements_torch_pipe, \
+    make_predictions_torch_pipe, run_forecaster, torch_update_state
+    from online_rnn.custom_models import RecurrentNeuralNetworkTorch
 except ModuleNotFoundError:
-    from time_series_forecasting.Online_RNN.src.main import TorchRNN
-    from time_series_forecasting.Online_RNN.src.custom_models.forecaster_model import (
+    from online_rnn.main import TorchRNN
+    from online_rnn.custom_models import (
         Forecaster, make_predictions, make_improvements_torch_pipe,
         make_predictions_torch_pipe, run_forecaster)
-    from time_series_forecasting.Online_RNN.src.custom_models.recurrent_nn_pytorch import RecurrentNeuralNetworkTorch
+    from online_rnn.custom_models import RecurrentNeuralNetworkTorch
 
 
 class TestForecaster(TestCase):
@@ -264,6 +264,16 @@ class TestLearner(unittest.TestCase):
                 self.mock_model, self.input_queue, self.mock_loss_fn, self.seq_length, self.mock_optimizer,
                 self.child)
 
+
+    def test_torch_update_state(self):
+        print(str(self.mock_model.state_dict()) == str(self.mock_model_1.state_dict()))
+        # self.assertFalse(first.parameters() == second.parameters())
+        torch_update_state(self.mock_model_1, self.mock_model.state_dict())
+        for param_1, param_2 in zip(self.mock_model.parameters(), self.mock_model_1.parameters()):
+            # print(param_1.data)
+            # print(param_2.data)
+            self.assertTrue(torch.equal(param_1.data, param_2.data))
+        # self.assertTrue(first.parameters() == second.parameters())
 
     def test_update_weights(self):
         self.fail()

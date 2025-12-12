@@ -1,7 +1,7 @@
 import pandas as pd
 import torch
 
-from model_selection.data_prep import get_training_data, get_training_data_sliding_window
+from online_rnn.model_selection.data_prep import get_training_data, get_training_data_sliding_window
 
 
 def get_toy_data():

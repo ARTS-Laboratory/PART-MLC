@@ -1,8 +1,7 @@
-import unittest
 import numpy as np
 import pytest
 
-from eval.metrics import trac, snr
+from online_rnn.eval.metrics import trac, snr
 
 
 class TestPyTestMetrics:
