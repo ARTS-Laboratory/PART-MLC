@@ -70,12 +70,15 @@ class TorchRNNMLP(RecurrentNeuralNetworkTorch):
         val = self.layer_last(self.relu_1(val))
         return torch.nn.Tanh()(val), hidden
 
-    def predict(self, input_val, hidden):
+    def predict(self, input_val):
         """ Return call to forward.
 
             Wrapper for forward method.
         """
-        return self.forward(input_val, hidden)
+        prediction, hidden = self.forward(input_val, self.hidden_state)
+        self.hidden_state = hidden
+        return prediction
+        # return self.forward(input_val, hidden)
 
     def loss(self, prediction, actual):
         return self.loss_fn(prediction, actual)
@@ -150,12 +153,15 @@ class TorchRNNMLP(RecurrentNeuralNetworkTorch):
         val = self.layer_last(self.relu_1(val))
         return torch.nn.Tanh()(val), hidden
 
-    def predict(self, input_val, hidden):
+    def predict(self, input_val):
         """ Return call to forward.
 
             Wrapper for forward method.
         """
-        return self.forward(input_val, hidden)
+        prediction, hidden = self.forward(input_val, self.hidden_state)
+        self.hidden_state = hidden
+        return prediction
+        # return self.forward(input_val, hidden)
 
     def loss(self, prediction, actual):
         return self.loss_fn(prediction, actual)
@@ -366,8 +372,9 @@ class TorchMLP(RecurrentNeuralNetworkTorch):
         val = self.layer_7(self.relu(val))
         return torch.nn.Tanh()(val), None
 
-    def predict(self, input_val, hidden_state):
-        return self.forward(input_val, hidden_state)
+    def predict(self, input_val):
+        prediction, hidden = self.forward(input_val)
+        return prediction
 
     def loss(self, prediction, actual):
         return self.loss_fn(prediction, actual)
