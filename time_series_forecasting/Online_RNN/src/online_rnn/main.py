@@ -408,7 +408,7 @@ def load_data_pandas(filename: str):
         :param str filename: Filename to load
         :returns: pandas DataFrame at filename
         :rtype: pd.DataFrame"""
-    table = pd.read_table(filename, usecols=[0, 1, 2, 3], header=21, delim_whitespace=True)
+    table = pd.read_table(filename, usecols=[0, 1, 2, 3], header=21, sep='\\s+')
     return table
 
 
