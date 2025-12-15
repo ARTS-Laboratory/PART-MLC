@@ -93,6 +93,9 @@ class TorchRNNMLP(RecurrentNeuralNetworkTorch):
     def make_hidden_state(self, batched=0, bidirect=False):
         return self.random_hidden(batched, bidirect)
 
+    def reset_state(self):
+        self.hidden_state = self.make_hidden_state()
+
 
 class TorchRNNMLP(RecurrentNeuralNetworkTorch):
     def __init__(self, history_length, loss_fn, num_layers=1, data_type=torch.float32):
@@ -169,6 +172,9 @@ class TorchRNNMLP(RecurrentNeuralNetworkTorch):
 
     def make_hidden_state(self, batched=0, bidirect=False):
         return self.random_hidden(batched, bidirect)
+
+    def reset_state(self):
+        self.hidden_state = self.make_hidden_state()
 
 
 class TorchMLPRNN(RecurrentNeuralNetworkTorch):
@@ -256,6 +262,9 @@ class TorchMLPRNN(RecurrentNeuralNetworkTorch):
     def make_hidden_state(self, batched=0, bidirect=False):
         return self.random_hidden(batched, bidirect)
 
+    def reset_state(self):
+        self.hidden_state = self.make_hidden_state()
+
 
 class TorchRNN(RecurrentNeuralNetworkTorch):
     def __init__(self, history_length, loss_fn, num_layers=1, data_type=torch.float32):
@@ -322,6 +331,9 @@ class TorchRNN(RecurrentNeuralNetworkTorch):
     def make_hidden_state(self, batched=0, bidirect=False):
         return self.random_hidden(batched, bidirect)
 
+    def reset_state(self):
+        self.hidden_state = self.make_hidden_state()
+
 
 class TorchMLP(RecurrentNeuralNetworkTorch):
     def __init__(self, input_size, loss_fn=None, data_type=torch.float32):
@@ -369,6 +381,9 @@ class TorchMLP(RecurrentNeuralNetworkTorch):
 
     def make_hidden_state(self, batched=0, bidirect=False):
         return None
+
+    def reset_state(self):
+        pass
 
 
 # TODO separate discriminators or set entire program up to remove autograd in predictor
