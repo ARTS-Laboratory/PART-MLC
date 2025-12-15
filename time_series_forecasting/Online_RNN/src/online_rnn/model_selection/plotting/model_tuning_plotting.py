@@ -9,14 +9,14 @@ import torch
 import matplotlib.pyplot as plt
 import numpy as np
 
-from main import load_data_pandas
-from model_selection.model_architectures import TorchRNNExperiment
-from model_selection.model_testing import train_rnn_offline
-from model_selection.model_tuning_constants import CONFIG_DATA_PATH, CONFIG_GAP, CONFIG_LENGTH, ACCEL_INDEX, \
+from online_rnn.main import load_data_pandas
+from online_rnn.model_selection.model_architectures import TorchRNNExperiment
+from online_rnn.model_selection.model_testing import train_rnn_offline
+from online_rnn.model_selection.model_tuning_constants import CONFIG_DATA_PATH, CONFIG_GAP, CONFIG_LENGTH, ACCEL_INDEX, \
     CONFIG_START, CONFIG_TRAINING
-from model_selection.data_prep import get_training_data
-from utils.matplotlib_utils import save_fig
-from utils.toml_utils import load_toml
+from online_rnn.model_selection.data_prep import get_training_data
+from online_rnn.utils.matplotlib_utils import save_fig
+from online_rnn.utils.toml_utils import load_toml
 
 
 def plot_num_layers_vs_sequence_length_rnn(folder=None, save=False, show=False):

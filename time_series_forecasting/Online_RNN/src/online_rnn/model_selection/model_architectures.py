@@ -1,6 +1,6 @@
 import torch
 
-from custom_models.recurrent_nn_pytorch import RecurrentNeuralNetworkTorch
+from online_rnn.custom_models.recurrent_nn_pytorch import RecurrentNeuralNetworkTorch
 
 
 class TorchRNNExperiment(RecurrentNeuralNetworkTorch):

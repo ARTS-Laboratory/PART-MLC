@@ -9,14 +9,14 @@ import torch
 from optuna.trial import Trial as TrialType
 from typing import List
 
-from main import load_data_pandas
-from model_selection.model_architectures import TorchRNNExperiment, TorchLSTMExperiment
-from model_selection.model_testing import train_rnn_offline
-from model_selection.model_tuning_constants import OBJECTIVE_CHOICES, CONFIG_TRAINING, CONFIG_DATA_PATH, CONFIG_START, \
+from online_rnn.main import load_data_pandas
+from online_rnn.model_selection.model_architectures import TorchRNNExperiment, TorchLSTMExperiment
+from online_rnn.model_selection.model_testing import train_rnn_offline
+from online_rnn.model_selection.model_tuning_constants import OBJECTIVE_CHOICES, CONFIG_TRAINING, CONFIG_DATA_PATH, CONFIG_START, \
     ACCEL_INDEX, CONFIG_LENGTH, CONFIG_GAP
-from model_selection.data_prep import get_training_data, get_training_data_sliding_window
-from utils.json_utils import save_json_file
-from utils.toml_utils import load_toml
+from online_rnn.model_selection.data_prep import get_training_data_sliding_window
+from online_rnn.utils.json_utils import save_json_file
+from online_rnn.utils.toml_utils import load_toml
 
 
 def rnn_objective(trial: TrialType, config):
