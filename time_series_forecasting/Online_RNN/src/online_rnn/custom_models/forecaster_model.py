@@ -394,6 +394,8 @@ def make_predictions_torch_all_pipes(
     except BrokenPipeError:
         raise ChildProcessError('A pipe error occurred.')
     finally:
+        data_pipe.close()
+        pipe.close()
         print('Predictor pipe closed.', flush=True)
 
 
@@ -534,6 +536,9 @@ def make_improvements_torch_all_pipes(
         raise ChildProcessError('A pipe error occurred.')
     finally:
         print('Learner done', flush=True)
+        data_pipe.close()
+        if out_exists:
+            out_pipe.close()
 
 
 def update_weights(model: torch.nn.Module, new_weights):
