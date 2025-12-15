@@ -366,18 +366,18 @@ def make_predictions_torch_all_pipes(
         :param PipeType pipe: Pipe connection to receive model updates through
         """
     count = 0
-    # TODO make hidden only if RNN type
     try:
         with data_pipe, pipe:
             data = data_pipe.recv()
-            hidden = model.make_hidden_state()  # Add batch size if batched
+            # hidden = model.make_hidden_state()  # Add batch size if batched
             while data is not PIPE_SENTINEL:
                 count += 1
                 print(f'Predictor looking at data slice #{count}', flush=True)
                 with torch.no_grad():
                     if isinstance(model, RecurrentNeuralNetworkTorch):
                         data = torch.as_tensor(data)
-                    prediction, hidden = model.predict(data, hidden)
+                    # prediction, hidden = model.predict(data, hidden)
+                    prediction = model.predict(data)
                 data_pipe.send(prediction)
                 del data
                 if pipe.poll():  # Assumes this pipe will never get None, may change
@@ -419,13 +419,13 @@ def make_improvements_torch_pipe(
     count = 0
     try:
         (data, actual) = in_queue.get(timeout=20)  # Change this later
-        hidden = learner.make_hidden_state()
+        # hidden = learner.make_hidden_state()
         while data is not None and not predictor_done:  # while learner still needed
             count += 1
             print(f'Learner looking at data slice #{count}', flush=True)
             if isinstance(learner, RecurrentNeuralNetworkTorch):
                 data = torch.as_tensor(data)
-            prediction, hidden = learner.predict(data, hidden)
+            prediction, hidden = learner.predict(data)
             if out_exists:
                 out_queue.put(prediction.detach())
             if count % seq_length == 0:  # if enough forward passes have passed
@@ -433,7 +433,8 @@ def make_improvements_torch_pipe(
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
-                hidden = learner.make_hidden_state()  # Add batch size if batched
+                learner.reset_state()
+                # hidden = learner.make_hidden_state()  # Add batch size if batched
                 new_weights = True
             del data, actual
             if out_pipe.poll():
@@ -489,14 +490,15 @@ def make_improvements_torch_all_pipes(
     try:
         with data_pipe, out_pipe:
             (data, actual) = data_pipe.recv()
-            hidden = learner.make_hidden_state()
+            # hidden = learner.make_hidden_state()
             while data is not None and not predictor_done:  # while learner still needed
                 count += 1
                 total_count += 1
                 print(f'Learner looking at data slice #{total_count}', flush=True)
                 if isinstance(learner, RecurrentNeuralNetworkTorch):
                     data = torch.as_tensor(data)
-                prediction, hidden = learner.predict(data, hidden)
+                # prediction, hidden = learner.predict(data, hidden)
+                prediction = learner.predict(data)
                 if out_exists:
                     data_pipe.send(prediction.detach())
                 if count > seq_length:  # if enough forward passes have passed
@@ -504,7 +506,8 @@ def make_improvements_torch_all_pipes(
                     optimizer.zero_grad()
                     loss.backward()
                     optimizer.step()
-                    hidden = learner.make_hidden_state()  # Add batch size if batched
+                    learner.reset_state()
+                    # hidden = learner.make_hidden_state()  # Add batch size if batched
                     new_weights = True
                     count = 0
                 del data, actual
