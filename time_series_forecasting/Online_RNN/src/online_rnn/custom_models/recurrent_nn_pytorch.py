@@ -1,5 +1,5 @@
 """ Recurrent Neural Network in PyTorch
-    Zhymir Thompson 2022
+    Zhymir Thompson 2025
 
     An abstract class for the recurrent Neural Network in PyTorch.
     Allows compatibility with other parts of the codebase.
@@ -18,6 +18,9 @@ class RecurrentNeuralNetworkTorch(torch.nn.Module):
         raise NotImplementedError
 
     def make_hidden_state(self):
+        raise NotImplementedError
+
+    def reset_state(self):
         raise NotImplementedError
 
 
